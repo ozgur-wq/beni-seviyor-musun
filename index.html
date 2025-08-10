@@ -1,0 +1,113 @@
+<!doctype html>
+
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Beni Seviyor musun?</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#06b6d4;--text:#e6eef6}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+    body{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#051323 0%, #092235 60%);color:var(--text)}.card{width:min(920px,94vw);background:rgba(255,255,255,0.03);padding:32px;border-radius:18px;box-shadow:0 10px 30px rgba(2,6,23,0.6);text-align:center}
+h1{margin:0 0 18px;font-size:clamp(22px,4vw,36px)}
+p{margin:0 0 24px;opacity:0.9}
+
+.controls{display:flex;gap:18px;justify-content:center;align-items:center}
+button{cursor:pointer;border:0;padding:14px 28px;border-radius:12px;font-size:18px;font-weight:700;transition:transform .18s ease,box-shadow .18s ease}
+.yes{background:linear-gradient(90deg,#10b981,#06b6d4);color:#052018;min-width:140px;min-height:60px;box-shadow:0 6px 18px rgba(6,182,212,0.18)}
+.no{background:transparent;color:var(--text);border:2px solid rgba(255,255,255,0.08);min-width:140px;min-height:60px}
+
+button:active{transform:scale(.98)}
+
+/* full-screen yes takeover */
+.takeover{
+  position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0!important;z-index:9999;display:flex;align-items:center;justify-content:center;transform:none!important;transition:none!important;padding:0;margin:0
+}
+.takeover h2{font-size:clamp(28px,6vw,64px);margin:0}
+
+.footer{margin-top:18px;font-size:13px;opacity:.7}
+
+@media (max-width:520px){.controls{flex-direction:column}}
+
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>Beni seviyor musun?</h1>
+    <p>Kısaca tıkla — hayır'a her bastığında "Evet" daha da büyüyecek ve ekranı kaplayana kadar büyümeye devam edecek.</p><div class="controls">
+  <button id="yesBtn" class="yes" aria-label="Evet">Evet</button>
+  <button id="noBtn" class="no" aria-label="Hayır">Hayır</button>
+</div>
+
+<div class="footer">İstersen sıfırlamak için sayfayı yenile veya alt + R yap.</div>
+
+  </div>  <script>
+    const yes = document.getElementById('yesBtn');
+    const no = document.getElementById('noBtn');
+    const card = document.getElementById('card');
+
+    let yesWidth = yes.offsetWidth;
+    let yesHeight = yes.offsetHeight;
+
+    const GROW_PIXELS = Math.max(window.innerWidth, window.innerHeight) * 0.08;
+
+    no.addEventListener('click', (e)=>{
+      e.preventDefault();
+      yesWidth += GROW_PIXELS;
+      yesHeight += GROW_PIXELS * 0.45;
+
+      const maxW = window.innerWidth;
+      const maxH = window.innerHeight;
+
+      if(yesWidth >= maxW - 8 || yesHeight >= maxH - 8){
+        initiateTakeover();
+        return;
+      }
+
+      yes.style.transition = 'width 360ms cubic-bezier(.2,.9,.3,1), height 360ms cubic-bezier(.2,.9,.3,1), transform 280ms ease';
+      yes.style.width = yesWidth + 'px';
+      yes.style.height = yesHeight + 'px';
+      yes.style.boxShadow = '0 10px 30px rgba(6,182,212,0.25)';
+
+      no.style.transform = 'translateY(-4px)';
+      setTimeout(()=> no.style.transform = '', 200);
+    });
+
+    yes.addEventListener('click', ()=>{
+      yes.textContent = 'Seni Seviyorum Kübra ❤';
+      yes.style.transform = 'scale(1.03)';
+      setTimeout(()=> yes.style.transform = '', 220);
+    });
+
+    function initiateTakeover(){
+      yes.style.transition = 'all 420ms cubic-bezier(.2,.9,.3,1)';
+      yes.classList.add('takeover');
+      yes.innerHTML = '<h2>Sevmiyosun demek..</h2>';
+
+      no.style.display = 'none';
+      card.style.alignItems = 'center';
+      card.style.justifyContent = 'center';
+
+      document.body.style.background = 'linear-gradient(160deg,#052733 0%, #09384a 100%)';
+
+      yes.addEventListener('click', ()=>{
+        location.reload();
+      });
+    }
+
+    window.addEventListener('resize', ()=>{
+      const maxW = window.innerWidth;
+      const maxH = window.innerHeight;
+      if(yesWidth >= maxW - 8 || yesHeight >= maxH - 8){
+        initiateTakeover();
+      }
+    });
+
+    function initSizes(){
+      yes.style.width = yesWidth + 'px';
+      yes.style.height = yesHeight + 'px';
+    }
+    initSizes();
+  </script></body>
+</html>
